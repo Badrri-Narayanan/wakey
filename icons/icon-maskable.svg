@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#1c1410"/>
+  <!-- Artwork scaled into the central 80% "safe zone" so masked shapes never clip it -->
+  <g transform="translate(256 270) scale(0.78) translate(-256 -256)">
+    <g fill="none" stroke="#b9a999" stroke-width="18" stroke-linecap="round" opacity="0.8">
+      <path d="M200 150 q-20 -30 0 -60"/>
+      <path d="M256 150 q-20 -30 0 -60"/>
+      <path d="M312 150 q-20 -30 0 -60"/>
+    </g>
+    <path d="M136 190 h240 v150 a70 70 0 0 1 -70 70 h-100 a70 70 0 0 1 -70 -70 z" fill="#8a5530"/>
+    <path d="M136 190 h240 v150 a70 70 0 0 1 -70 70 h-100 a70 70 0 0 1 -70 -70 z" fill="none" stroke="#f1e7dc" stroke-width="18" stroke-linejoin="round"/>
+    <path d="M376 230 h28 a44 44 0 0 1 0 88 h-28" fill="none" stroke="#f1e7dc" stroke-width="18" stroke-linecap="round"/>
+  </g>
+</svg>

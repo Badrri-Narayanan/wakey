@@ -1,0 +1,24 @@
+{
+  "id": "./",
+  "name": "Wakey: keep your screen awake",
+  "short_name": "Wakey",
+  "description": "Keep your laptop or phone screen awake, with a customisable nightstand clock.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1c1410",
+  "theme_color": "#1c1410",
+  "categories": ["utilities", "productivity"],
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Awake for 30 minutes", "short_name": "30 min", "url": "./?for=30&start=1", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Awake for 1 hour", "short_name": "1 hour", "url": "./?for=60&start=1", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Nightstand clock", "short_name": "Nightstand", "url": "./?clock=1", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

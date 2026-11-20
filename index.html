@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#1c1410" />
+  <meta name="description" content="Keep your laptop or phone screen awake. Timers, battery guard, customisable nightstand clock." />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Wakey" />
+  <title>Wakey</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/icon-180.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="top">
+      <h1>Wakey</h1>
+      <div class="top-actions">
+        <span id="support" class="pill" hidden></span>
+        <button id="installBtn" class="icon-btn" hidden title="Install Wakey as an app">Install</button>
+        <button id="fullscreenBtn" class="icon-btn" title="Fullscreen (F)" aria-label="Toggle fullscreen">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+        </button>
+      </div>
+    </header>
+    <p id="iosHint" class="hint banner" hidden>
+      To install on iPhone or iPad, tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>. It then opens full screen, like an app.
+    </p>
+
+    <!-- The mug: liquid level = time remaining, steam = active -->
+    <button id="mugBtn" class="mug-btn" aria-pressed="false" aria-label="Toggle keep awake">
+      <svg class="mug" viewBox="0 0 200 200" aria-hidden="true">
+        <defs>
+          <clipPath id="cupClip"><path d="M45 70 h90 v70 a30 30 0 0 1 -30 30 h-30 a30 30 0 0 1 -30 -30 z" /></clipPath>
+        </defs>
+        <g class="steam">
+          <path d="M75 55 q-8 -12 0 -24 q8 -12 0 -24" />
+          <path d="M95 55 q-8 -12 0 -24 q8 -12 0 -24" />
+          <path d="M115 55 q-8 -12 0 -24 q8 -12 0 -24" />
+        </g>
+        <g clip-path="url(#cupClip)">
+          <rect class="liquid" id="liquid" x="40" y="70" width="100" height="110" />
+          <path class="wave" d="M40 70 q12 -6 25 0 t25 0 t25 0 t25 0 v8 h-100 z" id="wave" />
+        </g>
+        <path class="cup" d="M45 70 h90 v70 a30 30 0 0 1 -30 30 h-30 a30 30 0 0 1 -30 -30 z" />
+        <path class="cup" d="M135 88 h12 a18 18 0 0 1 0 36 h-12" />
+      </svg>
+      <span id="statusLabel" class="status">Tap to stay awake</span>
+      <span id="countdown" class="countdown">&nbsp;</span>
+    </button>
+    <p id="quote" class="quote" aria-live="polite"></p>
+
+    <section class="card" aria-labelledby="durH">
+      <h2 id="durH">How long?</h2>
+      <div class="presets" role="radiogroup" id="presets">
+        <button role="radio" data-min="15">15m</button>
+        <button role="radio" data-min="30">30m</button>
+        <button role="radio" data-min="60">1h</button>
+        <button role="radio" data-min="120">2h</button>
+        <button role="radio" data-min="0" aria-checked="true">Forever</button>
+      </div>
+      <div class="row">
+        <label for="custom">Custom (min)</label>
+        <input id="custom" type="number" min="1" max="1440" inputmode="numeric" placeholder="45" />
+        <label for="until">or until</label>
+        <input id="until" type="time" />
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="clockH">
+      <h2 id="clockH">Nightstand clock</h2>
+      <div id="preview" class="preview ambient-theme" aria-label="Clock preview">
+        <div class="clock-host"></div>
+        <div class="amb-date"></div>
+      </div>
+
+      <div class="field">
+        <span class="field-label">Face</span>
+        <div class="seg" data-setting="face">
+          <button data-value="digital">Digital</button>
+          <button data-value="analog">Analog</button>
+          <button data-value="words">Words</button>
+        </div>
+      </div>
+      <div class="field">
+        <span class="field-label">Format</span>
+        <div class="seg" data-setting="hour12">
+          <button data-value="true">12-hour</button>
+          <button data-value="false">24-hour</button>
+        </div>
+      </div>
+      <div class="field">
+        <span class="field-label">Font</span>
+        <div class="seg" data-setting="font">
+          <button data-value="thin">Thin</button>
+          <button data-value="rounded">Rounded</button>
+          <button data-value="mono">Mono</button>
+          <button data-value="serif">Serif</button>
+        </div>
+      </div>
+      <div class="field">
+        <span class="field-label">Colour</span>
+        <div class="swatches" data-setting="theme">
+          <button data-value="ember" style="--sw:#e08a4c" aria-label="Ember"></button>
+          <button data-value="mint" style="--sw:#3fbf8a" aria-label="Mint"></button>
+          <button data-value="ice" style="--sw:#6b9bff" aria-label="Ice"></button>
+          <button data-value="rose" style="--sw:#e0608f" aria-label="Rose"></button>
+          <button data-value="sunset" style="--sw:linear-gradient(135deg,#ff8a5c,#c34fd6)" aria-label="Sunset"></button>
+          <button data-value="terminal" style="--sw:#4cff7a" aria-label="Terminal"></button>
+          <button data-value="mono" style="--sw:#d8d8d8" aria-label="Mono"></button>
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label" for="brightness">Brightness</label>
+        <input id="brightness" type="range" min="15" max="100" step="5" />
+      </div>
+      <label class="toggle"><input type="checkbox" id="showSeconds" /><span>Show seconds</span></label>
+      <label class="toggle"><input type="checkbox" id="showDate" /><span>Show date</span></label>
+      <label class="toggle">
+        <input type="checkbox" id="autoAmbient" />
+        <span>Open the clock after 1 min with no input (OLED-friendly, moves to prevent burn-in)</span>
+      </label>
+    </section>
+
+    <section class="card" aria-labelledby="funH">
+      <h2 id="funH">Fun stuff</h2>
+      <label class="toggle"><input type="checkbox" id="funMessages" /><span>Funny messages while awake</span></label>
+      <div class="field">
+        <label class="field-label" for="interludeEvery">Animations in between</label>
+        <select id="interludeEvery">
+          <option value="0">Off</option>
+          <option value="2">Every 2 min</option>
+          <option value="5">Every 5 min</option>
+          <option value="10">Every 10 min</option>
+          <option value="15">Every 15 min</option>
+          <option value="30">Every 30 min</option>
+        </select>
+      </div>
+      <details class="gifs">
+        <summary>Add your own GIFs</summary>
+        <label for="gifUrls" class="hint">One GIF link per line (https://…). They are mixed in with the built-in animations.</label>
+        <textarea id="gifUrls" rows="3" spellcheck="false" placeholder="https://media.example.com/funny-cat.gif"></textarea>
+      </details>
+      <div class="row">
+        <button id="playFx" class="ghost">Preview an animation</button>
+        <button id="nextMsg" class="ghost">New message</button>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="optH">
+      <h2 id="optH">Smart options</h2>
+      <label class="toggle">
+        <input type="checkbox" id="batteryGuard" />
+        <span>Battery guard: let the screen sleep when unplugged and below
+          <input id="batteryPct" type="number" min="5" max="95" value="20" class="mini" />%</span>
+      </label>
+      <label class="toggle">
+        <input type="checkbox" id="chime" checked />
+        <span>Soft chime when the timer ends</span>
+      </label>
+      <p id="batteryInfo" class="hint"></p>
+    </section>
+
+    <section class="card" aria-labelledby="statH">
+      <h2 id="statH">Awake time, last 7 days</h2>
+      <div id="bars" class="bars" role="img" aria-label="Awake time per day"></div>
+      <p class="hint"><span id="todayTotal">0m</span> today · <span id="weekTotal">0m</span> this week</p>
+    </section>
+
+    <section class="card actions">
+      <button id="ambientBtn" class="ghost">Open nightstand clock</button>
+      <button id="shareBtn" class="ghost">Copy link with these settings</button>
+    </section>
+
+    <footer class="hint">
+      Shortcuts: <kbd>Space</kbd> toggle · <kbd>A</kbd> clock · <kbd>F</kbd> fullscreen · <kbd>C</kbd> next face ·
+      <kbd>T</kbd> 12/24h · <kbd>M</kbd> message · <kbd>P</kbd> animation · <kbd>Esc</kbd> exit.<br />
+      The wake lock holds while this tab is visible. For a laptop that must stay awake in the background, use <code>wakey.py</code>.
+    </footer>
+  </main>
+
+  <div id="ambient" class="ambient ambient-theme" hidden>
+    <div id="ambientInner" class="ambient-inner">
+      <div id="ambClock" class="clock-host"></div>
+      <div id="ambDate" class="amb-date"></div>
+      <div id="ambSub" class="amb-sub"></div>
+      <p id="ambQuote" class="amb-quote"></p>
+    </div>
+    <div id="ambControls" class="amb-controls" role="toolbar" aria-label="Clock controls">
+      <button data-act="fullscreen" title="Fullscreen (F)">⛶</button>
+      <button data-act="face" title="Next clock face (C)">◷</button>
+      <button data-act="hour12" title="12/24-hour (T)">12/24</button>
+      <button data-act="theme" title="Next colour">🎨</button>
+      <button data-act="message" title="New message (M)">💬</button>
+      <button data-act="fx" title="Play an animation (P)">✨</button>
+      <button data-act="close" title="Close (Esc)">✕</button>
+    </div>
+  </div>
+
+  <div id="stage" class="stage" aria-hidden="true"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="clock.js"></script>
+  <script src="fun.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
