@@ -51,7 +51,9 @@ const saveSettings = () => store.set(SETTINGS_KEY, settings);
 
 const hasWakeLock = 'wakeLock' in navigator;
 const canFullscreen = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
-const isStandalone = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
+// Any display mode other than "browser" means we are running as the installed app.
+const appModeQuery = matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui), (display-mode: window-controls-overlay)');
+const isStandalone = () => appModeQuery.matches || navigator.standalone === true;
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 async function acquireLock() {
@@ -466,25 +468,45 @@ function applyUrlParams() {
 }
 
 let installPrompt = null;
+let alreadyInstalled = false;
+
+const refreshInstallBtn = () => {
+  $('installBtn').hidden = !installPrompt || alreadyInstalled || isStandalone();
+};
+
+// Chromium can report that this PWA is installed even when we are in a browser tab,
+// via the "webapp" entry in the manifest's related_applications.
+async function detectInstalled() {
+  if (!navigator.getInstalledRelatedApps) return;
+  try {
+    const apps = await navigator.getInstalledRelatedApps();
+    alreadyInstalled = apps.some((a) => a.platform === 'webapp');
+  } catch { /* unsupported or blocked: fall back to beforeinstallprompt alone */ }
+  refreshInstallBtn();
+}
 
 function initInstall() {
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     installPrompt = e;
-    $('installBtn').hidden = false;
+    refreshInstallBtn();
   });
+  appModeQuery.addEventListener?.('change', refreshInstallBtn);
+  detectInstalled();
   $('installBtn').addEventListener('click', async () => {
     if (!installPrompt) return;
     installPrompt.prompt();
     await installPrompt.userChoice.catch(() => {});
     installPrompt = null;
-    $('installBtn').hidden = true;
+    refreshInstallBtn();
   });
   window.addEventListener('appinstalled', () => {
-    $('installBtn').hidden = true;
+    installPrompt = null;
+    alreadyInstalled = true;
+    refreshInstallBtn();
     toast('Wakey is installed. Find it on your home screen or in your apps.');
   });
-  if (isIOS && !isStandalone && !store.get(IOS_HINT_KEY, false)) {
+  if (isIOS && !isStandalone() && !store.get(IOS_HINT_KEY, false)) {
     $('iosHint').hidden = false;
     store.set(IOS_HINT_KEY, true);
   }
