@@ -1,6 +1,6 @@
 // Offline cache so the installed app opens without a network connection.
 // Bump CACHE whenever the asset list changes.
-const CACHE = 'wakey-v2';
+const CACHE = 'wakey-v3';
 const ASSETS = [
   './', 'index.html', 'styles.css', 'app.js', 'clock.js', 'fun.js', 'manifest.webmanifest', 'icon.svg',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
